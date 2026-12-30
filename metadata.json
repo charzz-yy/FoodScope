@@ -1,0 +1,6 @@
+{
+  "name": "FoodScope",
+  "description": "Good Food. Greater Purpose. Connecting food donors with charitable institutions and helping surplus food find a useful destination instead of going to waste.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

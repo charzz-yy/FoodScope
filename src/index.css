@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-forest-950: #162914;
+  --color-forest-900: #1f391b;
+  --color-forest-800: #2b4c24;
+  --color-forest-700: #38612b;
+  --color-leaf-600: #558b2f;
+  --color-leaf-500: #6ca134;
+  --color-leaf-400: #87bc43;
+  --color-leaf-300: #a8d46c;
+  --color-sage-100: #e8f0dc;
+  --color-sage-50: #f3f7eb;
+  --color-cream-200: #ece9db;
+  --color-cream-100: #f5f3e9;
+  --color-cream-50: #fbfaf4;
+  --color-ochre-900: #5d3817;
+  --color-ochre-800: #774a1f;
+  --color-ochre-600: #a66d2e;
+  --color-ochre-300: #f4be6a;
+  --color-ochre-100: #fdf1d8;
+  --color-ochre-50: #fef8ea;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-50);
+    color: #1f2e1b;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.organic-produce-mask {
+  border-radius: 38% 62% 52% 48% / 44% 38% 62% 56%;
+}
+
+.organic-cattle-mask {
+  border-radius: 56% 44% 36% 64% / 46% 58% 42% 54%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
