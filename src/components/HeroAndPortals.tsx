@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import {
   CowSilhouetteIcon,
   HandshakeBadgeIcon,
@@ -21,10 +21,30 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
   const [donorImgError, setDonorImgError] = useState(false);
   const [cattleImgError, setCattleImgError] = useState(false);
 
+  const handlePortalClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    path: '/donor-register' | '/surplus-register'
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigateRoute(path);
+  };
+
   return (
-    <section aria-label="FoodScope Hero and Login Portals" className="relative bg-cream-50">
+    <section
+      aria-label="FoodScope Hero and Login Portals"
+      className="relative bg-gradient-to-b from-cream-50 via-[#f8f9f1] to-[#f2f5e9] pb-6"
+    >
       {/* Hero Banner */}
-      <div className="relative overflow-hidden bg-[#1e3119] min-h-[420px] sm:min-h-[470px] lg:min-h-[520px] flex items-center">
+      <div className="relative overflow-hidden bg-[#1e3119] min-h-[420px] sm:min-h-[470px] lg:min-h-[520px] flex items-center border-b-[3px] border-[#3d642e]/60">
         {/* Seamless right-aligned photography dissolved cleanly into dark forest green */}
         {!heroImgError && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -107,7 +127,13 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
       <div className="relative z-20 mx-auto -mt-20 sm:-mt-24 max-w-[1220px] px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-7 items-stretch">
           {/* Card 1: For Donor Login */}
-          <article className="group relative flex flex-col overflow-hidden rounded-[22px] bg-[#edf3e3] shadow-[0_12px_34px_rgba(31,57,27,0.12)] ring-1 ring-white/90 sm:flex-row">
+          <article className="group relative flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-[#9ec376] bg-gradient-to-br from-[#f4f8ec] via-[#edf4e2] to-[#e4efd2] shadow-[0_14px_34px_rgba(31,57,27,0.14),0_2px_6px_rgba(31,57,27,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#6ca134] hover:shadow-[0_22px_44px_rgba(31,57,27,0.18),0_4px_12px_rgba(85,139,47,0.14)] sm:flex-row">
+            {/* Soft top inner highlight line */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"
+            />
+
             {/* Soft wavy green base decoration matching reference */}
             <svg
               viewBox="0 0 560 110"
@@ -133,14 +159,14 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
             </svg>
 
             {/* Photo Column */}
-            <div className="relative shrink-0 sm:w-[46%] min-h-[210px] sm:min-h-[268px] overflow-hidden">
+            <div className="relative shrink-0 sm:w-[46%] min-h-[210px] sm:min-h-[268px] overflow-hidden border-b border-[#cfe0b8] sm:border-b-0 sm:border-r sm:border-[#cfe0b8]/70">
               {!donorImgError ? (
                 <img
                   src={DONOR_IMG}
                   alt="Hands holding a freshly prepared tray of rice and vegetables for food donation"
                   referrerPolicy="no-referrer"
                   onError={() => setDonorImgError(true)}
-                  className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-sage-100 text-forest-800 font-medium text-sm">
@@ -152,7 +178,7 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
                 className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-16"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(237,243,227,0) 0%, rgba(237,243,227,0.96) 100%)',
+                    'linear-gradient(90deg, rgba(237,244,226,0) 0%, rgba(237,244,226,0.92) 100%)',
                 }}
               />
               <HeartOutlineAccent className="pointer-events-none absolute top-4 right-5 sm:right-7 h-9 w-9 drop-shadow-xs" />
@@ -160,7 +186,7 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
 
             {/* Content Column */}
             <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pt-5 pb-9 sm:px-7 sm:py-7 text-center">
-              <div className="mb-3 flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[#cce4b0]">
+              <div className="mb-3 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#9fc478] bg-[#d4e9bb] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_4px_12px_rgba(54,95,39,0.12)] transition-transform duration-300 group-hover:scale-105">
                 <HandshakeBadgeIcon className="h-10 w-10" />
               </div>
 
@@ -173,19 +199,25 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
                 old-age homes.
               </p>
 
-              <button
-                type="button"
-                onClick={() => onNavigateRoute('/donor-register')}
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#365f27] px-8 py-2.5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(44,82,31,0.28)] transition-all hover:bg-[#2a4c1d] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#365f27] whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href="/donor-register"
+                onClick={(e) => handlePortalClick(e, '/donor-register')}
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#2a4d1e] bg-[#365f27] px-8 py-2.5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(44,82,31,0.28)] transition-all hover:bg-[#2a4c1d] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#365f27] whitespace-nowrap shrink-0"
               >
                 <span>Click Here</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
             </div>
           </article>
 
           {/* Card 2: For Food (Surplus & Cattleherd) Login */}
-          <article className="group relative flex flex-col overflow-hidden rounded-[22px] bg-[#fdf4df] shadow-[0_12px_34px_rgba(93,56,23,0.12)] ring-1 ring-white/90 sm:flex-row">
+          <article className="group relative flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-[#e6be7d] bg-gradient-to-br from-[#fff9ea] via-[#fdf2d9] to-[#fae7be] shadow-[0_14px_34px_rgba(93,56,23,0.14),0_2px_6px_rgba(93,56,23,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cc8f36] hover:shadow-[0_22px_44px_rgba(93,56,23,0.18),0_4px_12px_rgba(204,143,54,0.18)] sm:flex-row">
+            {/* Soft top inner highlight line */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/95 to-transparent"
+            />
+
             {/* Soft wavy amber/ochre base decoration matching reference */}
             <svg
               viewBox="0 0 560 110"
@@ -206,14 +238,14 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
             </svg>
 
             {/* Photo Column */}
-            <div className="relative shrink-0 sm:w-[46%] min-h-[210px] sm:min-h-[268px] overflow-hidden">
+            <div className="relative shrink-0 sm:w-[46%] min-h-[210px] sm:min-h-[268px] overflow-hidden border-b border-[#ecd1a0] sm:border-b-0 sm:border-r sm:border-[#ecd1a0]/70">
               {!cattleImgError ? (
                 <img
                   src={CATTLE_IMG}
                   alt="Healthy brown and white cattle grazing in a lush green pasture"
                   referrerPolicy="no-referrer"
                   onError={() => setCattleImgError(true)}
-                  className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-ochre-100 text-ochre-800 font-medium text-sm">
@@ -224,7 +256,7 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
                 className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-16"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(253,244,223,0) 0%, rgba(253,244,223,0.96) 100%)',
+                    'linear-gradient(90deg, rgba(253,242,217,0) 0%, rgba(253,242,217,0.92) 100%)',
                 }}
               />
               <SingleLeafAccent
@@ -235,7 +267,7 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
 
             {/* Content Column */}
             <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pt-5 pb-9 sm:px-7 sm:py-7 text-center">
-              <div className="mb-3 flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[#f6deb0]">
+              <div className="mb-3 flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#e2bc78] bg-[#f8e2b5] shadow-[inset_0_1px_2px_rgba(255,255,255,0.75),0_4px_12px_rgba(119,72,28,0.12)] transition-transform duration-300 group-hover:scale-105">
                 <CowSilhouetteIcon color="#6E3F16" className="h-9 w-11" />
               </div>
 
@@ -248,14 +280,14 @@ export function HeroAndPortals({ onNavigateRoute }: HeroAndPortalsProps) {
                 surplus food for cattle.
               </p>
 
-              <button
-                type="button"
-                onClick={() => onNavigateRoute('/surplus-register')}
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#77481c] px-8 py-2.5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(119,72,28,0.28)] transition-all hover:bg-[#5e3815] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#77481c] whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href="/surplus-register"
+                onClick={(e) => handlePortalClick(e, '/surplus-register')}
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#5d3715] bg-[#77481c] px-8 py-2.5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(119,72,28,0.28)] transition-all hover:bg-[#5e3815] hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#77481c] whitespace-nowrap shrink-0"
               >
                 <span>Click Here</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
             </div>
           </article>
         </div>

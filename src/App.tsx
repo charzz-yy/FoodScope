@@ -1,28 +1,84 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Footer, type LegalDocKey } from './components/Footer';
-import { Header } from './components/Header';
-import { HeroAndPortals } from './components/HeroAndPortals';
-import { LandingSections } from './components/LandingSections';
-import { LegalModal } from './components/LegalModal';
-import { PortalPlaceholderPage } from './components/PortalPlaceholderPage';
+import { ContactSafetyModule } from '../modules/charan-kumar-contact-safety/frontend';
+import { InfoPagesModule } from '../modules/hemalatha-info-pages/frontend';
+import {
+  Footer,
+  Header,
+  LandingPageModule,
+  LegalModal,
+  type LegalDocKey,
+} from '../modules/nagalakshmi-landing-ui/frontend';
+import {
+  SurplusPortalModule,
+  type SurplusModuleMode,
+} from '../modules/sameer-surplus-cattle/frontend';
+import {
+  DonorPortalModule,
+  type DonorViewMode,
+} from '../modules/swapna-donor-portal/frontend';
+import type { AuthSessionUser } from './components/auth/RoleLoginForm';
 
-type AppRoute = '/' | '/donor-register' | '/surplus-register';
-
-function normalizePath(pathname: string): AppRoute {
-  if (pathname === '/donor-register' || pathname === '/donor-register/') {
-    return '/donor-register';
-  }
-  if (pathname === '/surplus-register' || pathname === '/surplus-register/') {
-    return '/surplus-register';
-  }
-  return '/';
+interface RoleSession {
+  token: string | null;
+  user: AuthSessionUser | null;
 }
 
+const EMPTY_SESSION: RoleSession = { token: null, user: null };
+
+function normalizePath(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const validRoutes = new Set([
+    '/',
+    '/about',
+    '/mission',
+    '/impact',
+    '/contact',
+    '/donor-register',
+    '/donor/register',
+    '/donor/login',
+    '/donor/dashboard',
+    '/surplus-register',
+    '/surplus-provider',
+    '/surplus-provider/register',
+    '/surplus-provider/login',
+    '/surplus-provider/dashboard',
+    '/cattle-collector',
+    '/cattle-collector/register',
+    '/cattle-collector/login',
+    '/cattle-collector/dashboard',
+  ]);
+  return validRoutes.has(clean) ? clean : '/';
+}
+
+const DONOR_MODE_MAP: Record<string, DonorViewMode> = {
+  '/donor-register': 'hub',
+  '/donor/register': 'register',
+  '/donor/login': 'login',
+  '/donor/dashboard': 'dashboard',
+};
+
+const SURPLUS_MODE_MAP: Record<string, SurplusModuleMode> = {
+  '/surplus-register': 'choose-role',
+  '/surplus-provider': 'provider-hub',
+  '/surplus-provider/register': 'provider-register',
+  '/surplus-provider/login': 'provider-login',
+  '/surplus-provider/dashboard': 'provider-dashboard',
+  '/cattle-collector': 'collector-hub',
+  '/cattle-collector/register': 'collector-register',
+  '/cattle-collector/login': 'collector-login',
+  '/cattle-collector/dashboard': 'collector-dashboard',
+};
+
 export default function App() {
-  const [route, setRoute] = useState<AppRoute>(() =>
+  const [route, setRoute] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
   const [legalDoc, setLegalDoc] = useState<LegalDocKey | null>(null);
+
+  // Separate in-memory session state per user role (no localStorage/sessionStorage tokens).
+  const [donorSession, setDonorSession] = useState<RoleSession>(EMPTY_SESSION);
+  const [providerSession, setProviderSession] = useState<RoleSession>(EMPTY_SESSION);
+  const [collectorSession, setCollectorSession] = useState<RoleSession>(EMPTY_SESSION);
 
   useEffect(() => {
     const onPopState = () => {
@@ -32,72 +88,66 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigateToRoute = useCallback((target: AppRoute) => {
-    if (window.location.pathname !== target) {
-      window.history.pushState({}, '', target);
+  const navigateToRoute = useCallback((target: string) => {
+    const normalized = normalizePath(target);
+    if (window.location.pathname !== normalized) {
+      window.history.pushState({}, '', normalized);
     }
-    setRoute(target);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setRoute(normalized);
+    window.scrollTo({ top: 0 });
   }, []);
 
   const handleGoHome = useCallback(() => {
-    if (route !== '/') {
-      window.history.pushState({}, '', '/');
-      setRoute('/');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [route]);
+    navigateToRoute('/');
+  }, [navigateToRoute]);
 
-  const handleNavigateSection = useCallback(
-    (sectionId: string) => {
-      const scrollToTarget = () => {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      };
-
-      if (route !== '/') {
-        window.history.pushState({}, '', `/#${sectionId}`);
-        setRoute('/');
-        window.setTimeout(scrollToTarget, 60);
-      } else {
-        scrollToTarget();
-      }
-    },
-    [route]
-  );
-
-  const isSubPage = route !== '/';
+  const donorMode = DONOR_MODE_MAP[route];
+  const surplusMode = SURPLUS_MODE_MAP[route];
 
   return (
     <div className="min-h-screen flex flex-col bg-cream-50 text-[#1f2e1b]">
-      <Header
-        onNavigateSection={handleNavigateSection}
-        onGoHome={handleGoHome}
-        isSubPage={isSubPage}
-      />
+      <Header currentPath={route} onNavigate={navigateToRoute} />
 
       {route === '/' && (
-        <main className="flex-1">
-          <HeroAndPortals onNavigateRoute={navigateToRoute} />
-          <LandingSections />
-        </main>
+        <LandingPageModule onNavigateRoute={navigateToRoute} />
       )}
 
-      {route === '/donor-register' && (
-        <PortalPlaceholderPage portalType="donor" onGoHome={handleGoHome} />
+      {(route === '/about' || route === '/mission' || route === '/impact') && (
+        <InfoPagesModule
+          pageType={route.slice(1) as 'about' | 'mission' | 'impact'}
+          onGoHome={handleGoHome}
+        />
       )}
 
-      {route === '/surplus-register' && (
-        <PortalPlaceholderPage portalType="surplus" onGoHome={handleGoHome} />
+      {route === '/contact' && (
+        <ContactSafetyModule onGoHome={handleGoHome} />
       )}
 
-      <Footer
-        onNavigateSection={handleNavigateSection}
-        onOpenLegal={setLegalDoc}
-        onGoHome={handleGoHome}
-      />
+      {donorMode && (
+        <DonorPortalModule
+          mode={donorMode}
+          token={donorSession.token}
+          user={donorSession.user}
+          onLoginSuccess={(token, user) => setDonorSession({ token, user })}
+          onLogout={() => setDonorSession(EMPTY_SESSION)}
+          onNavigate={navigateToRoute}
+        />
+      )}
+
+      {surplusMode && (
+        <SurplusPortalModule
+          mode={surplusMode}
+          providerSession={providerSession}
+          collectorSession={collectorSession}
+          onProviderLogin={(token, user) => setProviderSession({ token, user })}
+          onProviderLogout={() => setProviderSession(EMPTY_SESSION)}
+          onCollectorLogin={(token, user) => setCollectorSession({ token, user })}
+          onCollectorLogout={() => setCollectorSession(EMPTY_SESSION)}
+          onNavigate={navigateToRoute}
+        />
+      )}
+
+      <Footer onNavigateRoute={navigateToRoute} onOpenLegal={setLegalDoc} />
 
       <LegalModal activeDoc={legalDoc} onClose={() => setLegalDoc(null)} />
     </div>

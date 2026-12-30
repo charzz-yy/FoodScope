@@ -15,10 +15,10 @@ export function PortalPlaceholderPage({
   return (
     <main className="relative flex min-h-[calc(100vh-148px)] items-center justify-center px-5 py-16 sm:px-8">
       <div
-        className={`relative w-full max-w-[640px] overflow-hidden rounded-[24px] p-8 sm:p-12 text-center shadow-[0_14px_40px_rgba(31,57,27,0.08)] ring-1 ${
+        className={`relative w-full max-w-[640px] overflow-hidden rounded-[24px] border-[1.5px] p-8 sm:p-12 text-center shadow-[0_16px_42px_rgba(31,57,27,0.10),0_2px_8px_rgba(31,57,27,0.04)] ${
           isDonor
-            ? 'bg-[#edf3e3] ring-[#d7e5c3]'
-            : 'bg-[#fdf4df] ring-[#f3dcb0]'
+            ? 'border-[#9ec376] bg-gradient-to-br from-[#f4f8ec] via-[#edf3e3] to-[#e4efd2]'
+            : 'border-[#e6be7d] bg-gradient-to-br from-[#fff9ea] via-[#fdf4df] to-[#fae7be]'
         }`}
       >
         <div
